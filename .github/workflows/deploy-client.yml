@@ -1,0 +1,20 @@
+name: Deploy Client
+
+on:
+  push:
+    branches:
+      - prod
+    paths:
+      - "client/**"
+      - ".github/workflows/deploy-client.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t client:latest ./client
