@@ -11,7 +11,7 @@ const startServer = async () => {
   const app = express();
 
   app.use(cors());
-  app.get("/api", (req, res) => {
+  app.get("/", (req, res) => {
     res.status(200).json({
       status: "success",
       data: "Hello FROM jira",

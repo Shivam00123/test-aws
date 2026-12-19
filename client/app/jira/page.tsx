@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 const SERVICES = {
-  main: "http://localhost:8001/api",
-  user: "http://localhost:8002/api",
-  jira: "http://localhost:8000/api",
+  main: "/api/main/",
+  user: "/api/users/",
+  jira: "/api/jira/",
 };
 
 export default function JiraPage() {

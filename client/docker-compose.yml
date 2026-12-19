@@ -1,8 +1,13 @@
 services:
   client:
-    build: ./
-    ports:
-      - 3000:3000
+    build: .
     environment:
-      - NODE_ENV=production
+      NODE_ENV: production
+      PORT: 3000
     restart: unless-stopped
+    networks:
+      - test-app
+
+networks:
+  test-app:
+    external: true

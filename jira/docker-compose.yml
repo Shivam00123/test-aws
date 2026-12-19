@@ -1,8 +1,13 @@
 services:
   jira-service:
-    build: ./
-    ports:
-      - 3000:3000
-    env_file:
-      - .env
+    build: .
+    environment:
+      NODE_ENV: production
+      PORT: 3000
     restart: unless-stopped
+    networks:
+      - test-app
+
+networks:
+  test-app:
+    external: true
