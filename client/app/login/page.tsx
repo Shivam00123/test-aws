@@ -19,7 +19,7 @@ export default function LoginPage() {
     event.preventDefault();
   }
 
-  async function handleGoogle() {}
+  // async function handleGoogle() {}
 
   return (
     <main className="container">
