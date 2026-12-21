@@ -15,6 +15,8 @@ export default function Home() {
         <Link href="/main">Main page → calls Main service (port 8001)</Link>
         <Link href="/user">User page → calls User service (port 8002)</Link>
         <Link href="/jira">Jira page → calls Jira service (port 8000)</Link>
+        <Link href="/login">Login</Link>
+        <Link href="/register">Register</Link>
       </div>
     </main>
   );

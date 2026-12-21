@@ -1,0 +1,10 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - test-app
+
+networks:
+  test-app:
+    external: true

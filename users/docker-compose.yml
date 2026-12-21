@@ -1,9 +1,13 @@
 services:
   users-service:
     build: .
+    env_file:
+      - .env
     environment:
       NODE_ENV: production
       PORT: 3000
+    volumes:
+      - ./keys:/app/keys:ro
     restart: unless-stopped
     networks:
       - test-app

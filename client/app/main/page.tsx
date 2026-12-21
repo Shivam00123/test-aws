@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const SERVICES = {
   main: "/api/main/",
@@ -10,9 +11,12 @@ const SERVICES = {
 };
 
 export default function MainPage() {
+  const router = useRouter();
   const [ownResponse, setOwnResponse] = useState("Loading...");
   const [otherResponse, setOtherResponse] = useState("");
   const [loading, setLoading] = useState(false);
+
+  console.log("main");
 
   useEffect(() => {
     fetch(SERVICES.main)
@@ -22,6 +26,7 @@ export default function MainPage() {
   }, []);
 
   async function callService(name: "user" | "jira") {
+    console.log({ name });
     setLoading(true);
     setOtherResponse(`Calling ${name}...`);
     try {
@@ -29,6 +34,7 @@ export default function MainPage() {
       const data = await res.json();
       setOtherResponse(JSON.stringify(data, null, 2));
     } catch (err) {
+      console.log({ err });
       setOtherResponse(
         `Error: ${err instanceof Error ? err.message : String(err)}`,
       );
@@ -37,6 +43,22 @@ export default function MainPage() {
     }
   }
 
+  const handleLogout = async () => {
+    try {
+      const response = await fetch("/api/users/auth/logout", {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        throw new Error("Logout failed");
+      }
+
+      router.replace("/login");
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   return (
     <main className="container">
       <nav className="nav">
@@ -44,6 +66,8 @@ export default function MainPage() {
         <Link href="/main">Main</Link>
         <Link href="/user">User</Link>
         <Link href="/jira">Jira</Link>
+
+        <button onClick={handleLogout}>Log Out</button>
       </nav>
 
       <div className="card">
