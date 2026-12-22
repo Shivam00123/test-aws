@@ -12,8 +12,18 @@ permissions:
   id-token: write
   contents: read
 
+concurrency:
+  group: deploy-main-prod
+  cancel-in-progress: false
+
+env:
+  ECS_CLUSTER: microservice-cluster
+  ECS_SERVICE: main-service
+  ECS_TASK_DEFINITION: microservice-main
+  CONTAINER_NAME: main-service
+
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
 
     defaults:
@@ -35,15 +45,49 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Build and push Docker image
+        id: build-image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           ECR_REPOSITORY: microservice/main
           IMAGE_TAG: ${{ github.sha }}
         run: |
+          IMAGE_URI=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+
           docker build \
-            -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG \
+            -t $IMAGE_URI \
             -t $ECR_REGISTRY/$ECR_REPOSITORY:latest \
             .
 
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $IMAGE_URI
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+
+          echo "image=$IMAGE_URI" >> "$GITHUB_OUTPUT"
+
+      - name: Download ECS task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition $ECS_TASK_DEFINITION \
+            --query taskDefinition \
+            > task-definition.json
+
+      - name: Remove temporary load test key
+        run: |
+          jq '(.containerDefinitions[].environment) |=
+            map(select(.name != "LOAD_TEST_KEY"))' \
+            task-definition.json > cleaned-task-definition.json
+
+      - name: Update task definition image
+        id: render-task
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: main/cleaned-task-definition.json
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: ${{ steps.build-image.outputs.image }}
+
+      - name: Deploy to Amazon ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.render-task.outputs.task-definition }}
+          service: ${{ env.ECS_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
