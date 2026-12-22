@@ -3,10 +3,11 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import redisClient from "../config/redis.js";
 
-const privateKey = fs.readFileSync(
-  new URL("../keys/private.pem", import.meta.url),
-  "utf8",
-);
+const privateKey =
+  process.env.JWT_PRIVATE_KEY ||
+  fs.readFileSync(new URL("../keys/private.pem", import.meta.url), "utf8");
+
+const secureCookies = process.env.SECURE_COOKIES === "true";
 
 export const generateAccessToken = (userId) => {
   return jwt.sign({ sub: String(userId) }, privateKey, {
@@ -38,7 +39,7 @@ export const createLoginSession = async (res, userId) => {
 
   res.cookie("access_token", accessToken, {
     httpOnly: true,
-    secure: false,
+    secure: secureCookies,
     sameSite: "lax",
     maxAge: 15 * 60 * 1000,
     path: "/",
@@ -46,7 +47,7 @@ export const createLoginSession = async (res, userId) => {
 
   res.cookie("refresh_token", refreshToken, {
     httpOnly: true,
-    secure: false,
+    secure: secureCookies,
     sameSite: "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: "/api/users/auth",

@@ -1,6 +1,4 @@
-import dotenv from "dotenv";
-
-dotenv.config();
+import "dotenv/config";
 
 import express from "express";
 import cors from "cors";
@@ -15,12 +13,16 @@ import {
   createLoginSession,
   revokeRefreshToken,
 } from "./services/token.service.js";
+
 const PORT = process.env.PORT;
+
+const secureCookies = process.env.SECURE_COOKIES === "true";
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const startServer = async () => {
   const app = express();
+
   await redisClient.connect();
   app.use(cookieParser());
 
@@ -65,7 +67,7 @@ const startServer = async () => {
     // Associate transaction with the browser
     res.cookie("oauth_session", sessionId, {
       httpOnly: true,
-      secure: false, // Local development only
+      secure: secureCookies,
       sameSite: "lax",
       maxAge: 5 * 60 * 1000,
       path: "/api/users/auth/google",
@@ -135,6 +137,9 @@ const startServer = async () => {
       }
 
       res.clearCookie("oauth_session", {
+        httpOnly: true,
+        secure: secureCookies,
+        sameSite: "lax",
         path: "/api/users/auth/google",
       });
 
@@ -168,7 +173,7 @@ const startServer = async () => {
         });
       }
 
-      // Temporary response for testing
+      // Verify Google's ID token
       const ticket = await googleClient.verifyIdToken({
         idToken: tokens.id_token,
         audience: process.env.GOOGLE_CLIENT_ID,
@@ -199,7 +204,6 @@ const startServer = async () => {
     } catch (error) {
       console.error("OAuth callback failed:", error);
       console.error("Cause:", error.cause);
-      x;
 
       return res.status(500).json({
         message: "Google authentication failed",
@@ -249,10 +253,16 @@ const startServer = async () => {
       }
 
       res.clearCookie("access_token", {
+        httpOnly: true,
+        secure: secureCookies,
+        sameSite: "lax",
         path: "/",
       });
 
       res.clearCookie("refresh_token", {
+        httpOnly: true,
+        secure: secureCookies,
+        sameSite: "lax",
         path: "/api/users/auth",
       });
 
