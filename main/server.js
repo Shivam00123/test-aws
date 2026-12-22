@@ -4,7 +4,7 @@ dotenv.config();
 
 import express from "express";
 import cors from "cors";
-import { authenticate } from "./middleware/auth.middleware";
+import { authenticate } from "./middleware/auth.middleware.js";
 
 const PORT = process.env.PORT;
 
